@@ -67,6 +67,15 @@ function scopeLabel(scope: SkillScope, t: Translate): string {
   return t("skills.scope.path");
 }
 
+/**
+ * Where the skills CLI writes a `--agent pi` install: the Agent Skills
+ * directories (`~/.agents/skills` globally, `.agents/skills` in the project
+ * folder); pi also reads its legacy `.pi/agent/skills` and `.pi/skills`.
+ */
+export function skillInstallPath(scope: SkillInstallScope, cwd: string): string {
+  return scope === "global" ? "~/.agents/skills/" : `${shortenPath(cwd)}/.agents/skills/`;
+}
+
 export function orderSkillsByDormancy<
   T extends Pick<Skill, "disableModelInvocation">,
 >(skills: T[]): T[] {
@@ -470,10 +479,7 @@ function AddSkillPanel({
     [onInstalled, scope, cwd],
   );
 
-  const installPath =
-    scope === "global"
-      ? "~/.pi/agent/skills/"
-      : `${shortenPath(cwd)}/.pi/skills/`;
+  const installPath = skillInstallPath(scope, cwd);
 
   return (
     <ConfigDetailStack className="is-full-height">
